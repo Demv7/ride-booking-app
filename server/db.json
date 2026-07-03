@@ -1,0 +1,52 @@
+{
+  "users": [
+    {
+      "id": "u_1783115326940",
+      "name": "Dev Brahmbhatt",
+      "email": "202307020031@karnavatiuniversity.edu.in",
+      "password": "$2a$10$iBiP48fcG.waWfkeTqv9W.jv4MPMiN8Iu5J3j3FM/WRV1vmt41qUy",
+      "createdAt": "2026-07-03T21:48:46.941Z"
+    }
+  ],
+  "rides": [
+    {
+      "id": "r_1783115367522",
+      "userId": "u_1783115326940",
+      "pickup": "Gita Mandir, Sherkotda, Maninagar Taluka, Ahmedabad, Gujarat, 380002, India",
+      "destination": "Vastrapur, Vejalpur Taluka, Ahmedabad, Gujarat, 380054, India",
+      "distance": 9.24,
+      "duration": 22,
+      "fare": 161,
+      "status": "booked",
+      "driverName": "Suresh Patel",
+      "vehicle": "Tata Tiago",
+      "createdAt": "2026-07-03T21:49:27.522Z"
+    },
+    {
+      "id": "r_1783115461820",
+      "userId": "u_1783115326940",
+      "pickup": "Gita Mandir, Sherkotda, Maninagar Taluka, Ahmedabad, Gujarat, 380002, India",
+      "destination": "Ghodasar, BRTS Station, Isanpur, Maninagar Taluka, Ahmedabad, Gujarat, 380050, India",
+      "distance": 5.55,
+      "duration": 13,
+      "fare": 117,
+      "status": "booked",
+      "driverName": "Priya Nair",
+      "vehicle": "Maruti Swift",
+      "createdAt": "2026-07-03T21:51:01.820Z"
+    },
+    {
+      "id": "r_1783115873807",
+      "userId": "u_1783115326940",
+      "pickup": "Gita Mandir, Sherkotda, Maninagar Taluka, Ahmedabad, Gujarat, 380002, India",
+      "destination": "Satellite Road, Ramdev nagar, Vejalpur Taluka, Ahmedabad, Gujarat, 380015, India",
+      "distance": 9.8,
+      "duration": 24,
+      "fare": 168,
+      "status": "booked",
+      "driverName": "Anita Sharma",
+      "vehicle": "Toyota Etios",
+      "createdAt": "2026-07-03T21:57:53.807Z"
+    }
+  ]
+}

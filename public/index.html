@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hopon — Ride Booking</title>
+
+<!-- Leaflet (map) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Tailwind (utility classes only, theme customized in style.css via CSS vars) -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="bg-[var(--bg)] text-[var(--ink)]">
+
+<!-- ============ NAVBAR ============ -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="brand" onclick="Router.go('landing')">
+      <span class="brand-mark">H</span>
+      <span>Hopon</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a onclick="Router.go('landing')">Home</a>
+      <a onclick="Router.go('book')" class="requires-auth hidden">Book Ride</a>
+      <a onclick="Router.go('history')" class="requires-auth hidden">Ride History</a>
+      <a onclick="Router.go('profile')" class="requires-auth hidden">Profile</a>
+      <a onclick="Router.go('login')" class="guest-only">Login</a>
+      <a onclick="Auth.logout()" class="requires-auth hidden">Logout</a>
+    </div>
+    <button class="hamburger md:hidden" id="hamburgerBtn">☰</button>
+  </div>
+  <div class="mobile-menu hidden" id="mobileMenu"></div>
+</nav>
+
+<main id="app"></main>
+
+<!-- ============ TEMPLATES ============ -->
+
+<template id="tpl-landing">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Portfolio project · not affiliated with any ride company</p>
+      <h1>Your ride,<br/>mapped in seconds.</h1>
+      <p class="hero-sub">Drop a pin, get a fare, watch a driver "arrive." A small, honest demo of how a booking flow actually fits together — maps, routing, fare math, and history.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="Router.go('book')">Book a ride</button>
+        <button class="btn btn-ghost" onclick="Router.go('signup')">Create free account</button>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div id="landingMap" class="landing-map"></div>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>What's under the hood</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <span class="feature-num">01</span>
+        <h3>Live map + geocoding</h3>
+        <p>OpenStreetMap tiles, Leaflet rendering, Nominatim address search. No API key, no billing surprises.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-num">02</span>
+        <h3>Real routing</h3>
+        <p>OSRM calculates an actual driving path between pickup and destination, not a straight line.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-num">03</span>
+        <h3>Transparent fares</h3>
+        <p>₹50 base + ₹12/km, computed the same way every time, shown before you book.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-num">04</span>
+        <h3>Simulated dispatch</h3>
+        <p>A driver, vehicle, and ETA are generated on the spot — this is a demo, not a fleet.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>Hopon — built as an educational/portfolio project. Original design; no affiliation with any ride-hailing brand.</p>
+  </footer>
+</template>
+
+<template id="tpl-login">
+  <section class="auth-shell">
+    <form class="auth-card" id="loginForm">
+      <h2>Welcome back</h2>
+      <p class="auth-sub">Log in to book a ride.</p>
+      <label>Email
+        <input type="email" name="email" required placeholder="you@example.com" />
+      </label>
+      <label>Password
+        <input type="password" name="password" required placeholder="••••••••" />
+      </label>
+      <p class="form-error hidden" id="loginError"></p>
+      <button class="btn btn-primary w-full" type="submit">Log in</button>
+      <button class="btn btn-outline w-full" type="button" disabled title="Demo project — social login not wired up">Continue with Google</button>
+      <p class="auth-switch">No account? <a onclick="Router.go('signup')">Sign up</a></p>
+    </form>
+  </section>
+</template>
+
+<template id="tpl-signup">
+  <section class="auth-shell">
+    <form class="auth-card" id="signupForm">
+      <h2>Create your account</h2>
+      <p class="auth-sub">Takes about ten seconds.</p>
+      <label>Full name
+        <input type="text" name="name" required placeholder="Jordan Lee" />
+      </label>
+      <label>Email
+        <input type="email" name="email" required placeholder="you@example.com" />
+      </label>
+      <label>Password
+        <input type="password" name="password" required minlength="6" placeholder="At least 6 characters" />
+      </label>
+      <label>Confirm password
+        <input type="password" name="confirm" required minlength="6" placeholder="Repeat password" />
+      </label>
+      <p class="form-error hidden" id="signupError"></p>
+      <button class="btn btn-primary w-full" type="submit">Create account</button>
+      <p class="auth-switch">Already have an account? <a onclick="Router.go('login')">Log in</a></p>
+    </form>
+  </section>
+</template>
+
+<template id="tpl-dashboard">
+  <section class="dashboard">
+    <div class="dash-welcome">
+      <h1>Welcome back, <span id="dashName">there</span>.</h1>
+      <p>Ready when you are.</p>
+      <button class="btn btn-primary" onclick="Router.go('book')">Book a ride</button>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <h3>Quick map</h3>
+        <div id="dashMap" class="dash-map"></div>
+      </div>
+      <div class="dash-card">
+        <h3>Recent rides</h3>
+        <div id="dashRecentRides" class="recent-rides-list"><p class="muted">Loading…</p></div>
+      </div>
+      <div class="dash-card">
+        <h3>Your profile</h3>
+        <p id="dashProfileEmail" class="muted"></p>
+        <button class="btn btn-outline" onclick="Router.go('profile')">View profile</button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<template id="tpl-book">
+  <section class="book-shell">
+    <div id="bookMap" class="book-map"></div>
+
+    <div class="book-panel">
+      <h2>Book a ride</h2>
+
+      <label class="field">
+        <span>Pickup</span>
+        <div class="input-row">
+          <input type="text" id="pickupInput" placeholder="Detecting your location…" autocomplete="off" />
+          <button class="btn-icon" id="useMyLocationBtn" title="Use current location">📍</button>
+        </div>
+        <div class="suggestions" id="pickupSuggestions"></div>
+      </label>
+
+      <label class="field">
+        <span>Destination</span>
+        <input type="text" id="destInput" placeholder="Where to?" autocomplete="off" />
+        <div class="suggestions" id="destSuggestions"></div>
+      </label>
+
+      <p class="form-error hidden" id="bookError"></p>
+
+      <div id="fareBox" class="fare-box hidden">
+        <div class="fare-row"><span>Distance</span><strong id="fareDistance">—</strong></div>
+        <div class="fare-row"><span>Estimated time</span><strong id="fareDuration">—</strong></div>
+        <div class="fare-row fare-total"><span>Estimated fare (Economy)</span><strong id="fareAmount">—</strong></div>
+      </div>
+
+      <div id="driverBox" class="driver-box hidden">
+        <img class="driver-avatar" id="driverAvatar" alt="Driver" />
+        <div class="driver-info">
+          <p class="driver-name" id="driverName">—</p>
+          <p class="driver-meta" id="driverVehicle">—</p>
+          <p class="driver-meta"><span id="driverEta">—</span> away · ⭐ <span id="driverRating">—</span></p>
+        </div>
+      </div>
+
+      <button class="btn btn-primary w-full" id="findRouteBtn" disabled>Get route &amp; fare</button>
+      <button class="btn btn-primary w-full hidden" id="bookRideBtn">Confirm booking</button>
+    </div>
+  </section>
+
+  <div class="confirm-overlay hidden" id="confirmOverlay">
+    <div class="confirm-card">
+      <div class="confirm-check">✓</div>
+      <h2>Ride booked!</h2>
+      <p>Your driver is on the way.</p>
+      <button class="btn btn-primary" onclick="Booking.dismissConfirmation()">Great</button>
+    </div>
+  </div>
+</template>
+
+<template id="tpl-history">
+  <section class="history-shell">
+    <div class="history-header">
+      <h1>Ride history</h1>
+      <div class="history-controls">
+        <input type="text" id="historySearch" placeholder="Search pickup or destination…" />
+        <select id="historyFilter">
+          <option value="all">All statuses</option>
+          <option value="booked">Booked</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+    <div id="historyList" class="history-list"><p class="muted">Loading…</p></div>
+  </section>
+</template>
+
+<template id="tpl-profile">
+  <section class="profile-shell">
+    <div class="profile-card">
+      <div class="profile-avatar" id="profileAvatar">?</div>
+      <h2 id="profileName">—</h2>
+      <p class="muted" id="profileEmail">—</p>
+      <div class="profile-stats">
+        <div><strong id="profileTotalRides">0</strong><span>Total rides</span></div>
+        <div><strong id="profileTotalSpent">₹0</strong><span>Total spent</span></div>
+      </div>
+      <form id="editProfileForm">
+        <label>Full name
+          <input type="text" id="editNameInput" name="name" required />
+        </label>
+        <button class="btn btn-primary w-full" type="submit">Save changes</button>
+      </form>
+      <button class="btn btn-outline w-full" onclick="Auth.logout()">Log out</button>
+    </div>
+  </section>
+</template>
+
+<div id="toastRoot" class="toast-root"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
