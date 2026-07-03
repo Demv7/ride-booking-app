@@ -42,6 +42,18 @@ is small enough to swap piece by piece — the frontend just calls `/api/...`.
 
 - Node.js 18+
 
+## Screenshots
+
+Here are a few screenshots of the working app:
+
+![Landing page](screenshots/landing.png)
+
+![Login page](screenshots/login.png)
+
+![Book ride page](screenshots/book.png)
+
+> The booking screen supports location access when allowed, so the pickup field can be filled automatically from your current position.
+
 ## Setup
 
 ```bash
